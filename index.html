@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Đạt Cao Pickleball</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="description" content="Ứng dụng nhân viên Sân Pickleball Đạt Cao">
+<meta name="theme-color" content="#1b5e20">
+<!-- PWA / mở như app độc lập khi "Thêm vào màn hình chính" -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Đạt Cao">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="application-name" content="Đạt Cao">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b5e20'/%3E%3Ctext x='32' y='43' font-family='Arial' font-weight='bold' font-size='30' fill='%23fff' text-anchor='middle'%3EĐC%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" id="appleIcon" href="">
+<link rel="manifest" id="manifest" href="">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<style>
+  :root {
+    --xanh: #1b5e20;
+    --xanh-nhat: #e8f5e9;
+    --xanh-vua: #43a047;
+    --top: env(safe-area-inset-top, 0px);
+    --bot: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;              /* chỉ iframe được cuộn => không có thanh cuộn kép */
+    overscroll-behavior: none;
+    background: var(--xanh);
+    -webkit-tap-highlight-color: transparent;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  /* Khung chứa: chừa tai thỏ / thanh trạng thái khi chạy như app */
+  #khung {
+    position: fixed;
+    left: 0; right: 0;
+    top: var(--top);
+    bottom: 0;
+    overflow: hidden;              /* cắt phần banner Google bị đẩy lên trên */
+    background: #fff;
+  }
+  /* iframe được kéo lên đúng bằng chiều cao banner (JS đặt --bn) */
+  #app {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    top: calc(-1px * var(--bn, 90));
+    height: calc(100% + 1px * var(--bn, 90));
+    border: 0;
+    display: block;
+    background: #fff;
+  }
+  /* Màn hình chờ */
+  #cho {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    background: linear-gradient(160deg, #2e7d32 0%, var(--xanh) 60%, #0d3d12 100%);
+    color: #fff;
+    transition: opacity .45s ease, visibility .45s ease;
+  }
+  #cho.an { opacity: 0; visibility: hidden; pointer-events: none; }
+  #cho.mo { background: rgba(255,255,255,.72); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+  #cho.mo .ten, #cho.mo .phu { display: none; }
+  .logo {
+    width: 84px; height: 84px;
+    border-radius: 22px;
+    background: #fff;
+    color: var(--xanh);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 34px; letter-spacing: -1px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.25);
+  }
+  #cho.mo .logo { display: none; }
+  .vong {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    border: 4px solid rgba(255,255,255,.25);
+    border-top-color: #fff;
+    border-right-color: #a5d6a7;
+    animation: quay .8s linear infinite;
+  }
+  #cho.mo .vong { border-color: rgba(27,94,32,.15); border-top-color: var(--xanh); border-right-color: var(--xanh-vua); }
+  @keyframes quay { to { transform: rotate(360deg); } }
+  .ten { font-size: 19px; font-weight: bold; letter-spacing: .3px; }
+  .phu { font-size: 13px; opacity: .8; margin-top: -14px; min-height: 16px; text-align: center; padding: 0 24px; }
+  .thulai {
+    display: none;
+    border: 0; border-radius: 10px;
+    padding: 11px 22px;
+    background: #fff; color: var(--xanh);
+    font-weight: bold; font-size: 15px;
+    cursor: pointer;
+  }
+  #cho.loi .thulai { display: block; }
+  #cho.loi .vong { display: none; }
+  @media (prefers-reduced-motion: reduce) { .vong { animation-duration: 2s; } #cho { transition: none; } }
+</style>
+</head>
+<body>
+
+<div id="khung">
+  <iframe id="app"
+          title="Đạt Cao Pickleball"
+          allow="geolocation *; camera *; microphone *; clipboard-read *; clipboard-write *; fullscreen *"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</div>
+
+<div id="cho" role="status" aria-live="polite">
+  <div class="logo">ĐC</div>
+  <div class="ten">Đạt Cao Pickleball</div>
+  <div class="phu" id="thongbao">Đang tải…</div>
+  <div class="vong" aria-hidden="true"></div>
+  <button class="thulai" id="nutThuLai" type="button">Tải lại</button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ====== CẤU HÌNH ====== */
+  // Link web app (deployment nhân viên). Đổi ở đây nếu có deployment mới.
+  var EXEC = 'https://script.google.com/macros/s/AKfycbzh-Y7BN97C-QWgsw3rI_DNXzZA_X9-6CdboYk-Txcwvlinu2GCpqJKW9nY11ns1w/exec';
+  var TRANG_HOP_LE = ['chamcong', 'dangky', 'lich', 'kho', 'soca', 'hoivien', 'noiquy'];
+  var MAU = '#1b5e20';
+
+  var khung = document.getElementById('khung');
+  var app = document.getElementById('app');
+  var cho = document.getElementById('cho');
+  var thongbao = document.getElementById('thongbao');
+  var root = document.documentElement;
+
+  /* ====== 1. Chiều cao banner Google ======
+     Banner nằm PHÍA TRÊN nội dung app (không đè lên), nên kéo iframe lên đúng bằng
+     chiều cao banner là che hết banner mà không mất tiêu đề/nút của app.
+     - Trước khi app báo về: dùng số đo sẵn (máy tính 45px, điện thoại ~87px).
+     - Khi app đã tải: app gửi window.innerHeight của nó => banner = chiều cao iframe − innerHeight
+       (đo chính xác trên từng máy, kể cả khi chữ banner xuống 2-3 dòng). */
+  var bn = null;          // chiều cao banner đã đo thật
+  function uocLuong() {
+    var w = khung.clientWidth || window.innerWidth;
+    if (w >= 768) return 46;
+    if (w >= 560) return 80;
+    return 90;
+  }
+  function datBanner(v) {
+    v = Math.max(0, Math.min(200, Math.round(v)));
+    root.style.setProperty('--bn', v);
+  }
+  datBanner(uocLuong());
+  window.addEventListener('resize', function () {
+    if (bn === null) datBanner(uocLuong());
+  });
+
+  /* ====== 2. Trang cần mở (giữ ?p= trên link vỏ bọc) ====== */
+  function trangTuUrl() {
+    var p = new URLSearchParams(location.search).get('p') || '';
+    return TRANG_HOP_LE.indexOf(p) >= 0 ? p : '';
+  }
+  function urlApp(p) {
+    return EXEC + (p && p !== 'chamcong' ? '?p=' + encodeURIComponent(p) : '');
+  }
+
+  /* ====== 3. Màn hình chờ ====== */
+  var hengio = null, daTai = false;
+  function hienCho(laChuyenTrang) {
+    daTai = false;
+    cho.classList.remove('an', 'loi');
+    cho.classList.toggle('mo', !!laChuyenTrang);
+    thongbao.textContent = 'Đang tải…';
+    clearTimeout(hengio);
+    hengio = setTimeout(function () {
+      if (!daTai) {
+        cho.classList.remove('mo');
+        cho.classList.add('loi');
+        thongbao.textContent = navigator.onLine ? 'Mạng chậm hoặc Google chưa phản hồi.' : 'Không có kết nối mạng.';
+      }
+    }, 25000);
+  }
+  function anCho() {
+    daTai = true;
+    clearTimeout(hengio);
+    cho.classList.add('an');
+  }
+
+  function moTrang(p, ghiLichSu) {
+    hienCho(true);
+    app.src = urlApp(p);
+    if (ghiLichSu) {
+      var u = new URL(location.href);
+      if (p && p !== 'chamcong') u.searchParams.set('p', p); else u.searchParams.delete('p');
+      history.pushState({ p: p }, '', u);
+    }
+  }
+
+  // iframe tải xong: chờ app báo chiều cao (tối đa 1,2 giây) rồi ẩn màn hình chờ
+  app.addEventListener('load', function () {
+    setTimeout(anCho, bn === null ? 1200 : 150);
+  });
+
+  /* ====== 4. Nhận tin từ app (thanhMenu_ trong CHAM CONG.gs) ====== */
+  window.addEventListener('message', function (e) {
+    if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return;
+    var d = e.data;
+    if (!d || d.datcao == null) return;
+    if (d.datcao === 'h' && d.h > 0) {
+      var v = app.getBoundingClientRect().height - d.h;
+      if (v >= 0 && v <= 200 && (bn === null || Math.abs(v - bn) >= 1)) {
+        bn = v;
+        datBanner(v);
+      }
+      if (app.src) setTimeout(anCho, 120);
+    } else if (d.datcao === 'nav' && TRANG_HOP_LE.indexOf(d.p) >= 0) {
+      moTrang(d.p, true);
+    }
+  });
+
+  // Nút Back của Android / trình duyệt
+  window.addEventListener('popstate', function () { moTrang(trangTuUrl(), false); });
+
+  document.getElementById('nutThuLai').addEventListener('click', function () {
+    moTrang(trangTuUrl(), false);
+  });
+  window.addEventListener('online', function () {
+    if (cho.classList.contains('loi')) moTrang(trangTuUrl(), false);
+  });
+
+  /* ====== 5. Icon + manifest PWA tạo ngay trong file (không cần file riêng) ====== */
+  function veIcon(size) {
+    var c = document.createElement('canvas');
+    c.width = c.height = size;
+    var g = c.getContext('2d');
+    g.fillStyle = MAU;
+    g.fillRect(0, 0, size, size);
+    g.fillStyle = '#fff';
+    g.font = 'bold ' + Math.round(size * 0.42) + 'px Arial, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('ĐC', size / 2, size * 0.53);
+    return c.toDataURL('image/png');
+  }
+  try {
+    var icon180 = veIcon(180), icon192 = veIcon(192), icon512 = veIcon(512);
+    document.getElementById('appleIcon').href = icon180;
+    var goc = location.origin + location.pathname;
+    var manifest = {
+      name: 'Đạt Cao Pickleball',
+      short_name: 'Đạt Cao',
+      description: 'Ứng dụng nhân viên Sân Pickleball Đạt Cao',
+      id: goc,
+      start_url: goc,
+      scope: location.origin + location.pathname.replace(/[^/]*$/, ''),
+      display: 'standalone',
+      orientation: 'portrait',
+      background_color: MAU,
+      theme_color: MAU,
+      lang: 'vi',
+      icons: [
+        { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+        { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+      ]
+    };
+    document.getElementById('manifest').href =
+      'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+  } catch (err) { /* trình duyệt cũ: bỏ qua, app vẫn chạy */ }
+
+  /* ====== Khởi động ====== */
+  history.replaceState({ p: trangTuUrl() }, '', location.href);
+  hienCho(false);
+  app.src = urlApp(trangTuUrl());
+})();
+</script>
+</body>
+</html>
