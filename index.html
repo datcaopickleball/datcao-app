@@ -136,6 +136,7 @@
   var EXEC = 'https://script.google.com/macros/s/AKfycbzh-Y7BN97C-QWgsw3rI_DNXzZA_X9-6CdboYk-Txcwvlinu2GCpqJKW9nY11ns1w/exec';
   var TRANG_HOP_LE = ['chamcong', 'dangky', 'lich', 'kho', 'soca', 'hoivien', 'noiquy'];
   var MAU = '#1b5e20';
+  var KHOA = 'dc2027';   // phải trùng KHOA_NHUNG trong CHAM CONG.gs
 
   var khung = document.getElementById('khung');
   var app = document.getElementById('app');
@@ -165,7 +166,8 @@
     return TRANG_HOP_LE.indexOf(p) >= 0 ? p : '';
   }
   function urlApp(p) {
-    return EXEC + (p && p !== 'chamcong' ? '?p=' + encodeURIComponent(p) : '');
+    // k = khoá: Apps Script chỉ mở app khi có khoá này (link cũ mở trực tiếp sẽ bị chuyển sang link mới)
+    return EXEC + '?k=' + KHOA + (p && p !== 'chamcong' ? '&p=' + encodeURIComponent(p) : '');
   }
 
   /* ====== 3. Màn hình chờ ====== */
