@@ -51,8 +51,8 @@
     position: absolute;
     left: 0;
     width: 100%;
-    top: calc(-1px * var(--bn, 90));
-    height: calc(100% + 1px * var(--bn, 90));
+    top: calc(-1px * var(--bn, 0));
+    height: calc(100% + 1px * var(--bn, 0));
     border: 0;
     display: block;
     background: #fff;
@@ -144,18 +144,12 @@
   var root = document.documentElement;
 
   /* ====== 1. Chiều cao banner Google ======
-     Banner nằm PHÍA TRÊN nội dung app (không đè lên), nên kéo iframe lên đúng bằng
-     chiều cao banner là che hết banner mà không mất tiêu đề/nút của app.
-     - Trước khi app báo về: dùng số đo sẵn (máy tính 45px, điện thoại ~87px).
-     - Khi app đã tải: app gửi window.innerHeight của nó => banner = chiều cao iframe − innerHeight
-       (đo chính xác trên từng máy, kể cả khi chữ banner xuống 2-3 dòng). */
+     Banner nằm PHÍA TRÊN nội dung app (không đè lên). Khi nhúng iframe, Google thường
+     KHÔNG hiện banner (đã thử trên Chrome máy tính: 0px), nên mặc định không kéo lên.
+     App gửi window.innerHeight của nó => banner = chiều cao iframe − innerHeight.
+     Nếu máy nào vẫn có banner, iframe tự kéo lên đúng bằng chiều cao đo được. */
   var bn = null;          // chiều cao banner đã đo thật
-  function uocLuong() {
-    var w = khung.clientWidth || window.innerWidth;
-    if (w >= 768) return 46;
-    if (w >= 560) return 80;
-    return 90;
-  }
+  function uocLuong() { return 0; }
   function datBanner(v) {
     v = Math.max(0, Math.min(200, Math.round(v)));
     root.style.setProperty('--bn', v);
@@ -218,6 +212,7 @@
     if (!d || d.datcao == null) return;
     if (d.datcao === 'h' && d.h > 0) {
       var v = app.getBoundingClientRect().height - d.h;
+      if (v > -5) v = Math.max(0, v);
       if (v >= 0 && v <= 200 && (bn === null || Math.abs(v - bn) >= 1)) {
         bn = v;
         datBanner(v);
