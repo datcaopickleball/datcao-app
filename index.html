@@ -5,7 +5,7 @@
 <title>Đạt Cao Pickleball</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="description" content="Ứng dụng nhân viên Sân Pickleball Đạt Cao">
-<meta name="theme-color" content="#1b5e20">
+<meta name="theme-color" content="#000000">
 <!-- PWA / mở như app độc lập khi "Thêm vào màn hình chính" -->
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,16 +13,16 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="application-name" content="Đạt Cao">
 <meta name="format-detection" content="telephone=no">
-<link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b5e20'/%3E%3Ctext x='32' y='43' font-family='Arial' font-weight='bold' font-size='30' fill='%23fff' text-anchor='middle'%3EĐC%3C/text%3E%3C/svg%3E">
+<link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ctext x='32' y='43' font-family='Arial' font-weight='bold' font-size='30' fill='%23fff' text-anchor='middle'%3EĐC%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" id="appleIcon" href="">
 <link rel="manifest" id="manifest" href="">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <style>
   :root {
-    --xanh: #1b5e20;
-    --xanh-nhat: #e8f5e9;
-    --xanh-vua: #43a047;
+    --xanh: #000000;
+    --xanh-nhat: #f2f2f2;
+    --xanh-vua: #555555;
     --top: env(safe-area-inset-top, 0px);
     --bot: env(safe-area-inset-bottom, 0px);
   }
@@ -67,7 +67,7 @@
     align-items: center;
     justify-content: center;
     gap: 22px;
-    background: linear-gradient(160deg, #2e7d32 0%, var(--xanh) 60%, #0d3d12 100%);
+    background: #000;
     color: #fff;
     transition: opacity .45s ease, visibility .45s ease;
   }
@@ -75,13 +75,8 @@
   #cho.mo { background: rgba(255,255,255,.72); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
   #cho.mo .ten, #cho.mo .phu { display: none; }
   .logo {
-    width: 84px; height: 84px;
-    border-radius: 22px;
-    background: #fff;
-    color: var(--xanh);
-    display: flex; align-items: center; justify-content: center;
-    font-weight: bold; font-size: 34px; letter-spacing: -1px;
-    box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    width: 200px; max-width: 60vw; height: auto;
+    display: block;
   }
   #cho.mo .logo { display: none; }
   .vong {
@@ -89,10 +84,10 @@
     border-radius: 50%;
     border: 4px solid rgba(255,255,255,.25);
     border-top-color: #fff;
-    border-right-color: #a5d6a7;
+    border-right-color: #9e9e9e;
     animation: quay .8s linear infinite;
   }
-  #cho.mo .vong { border-color: rgba(27,94,32,.15); border-top-color: var(--xanh); border-right-color: var(--xanh-vua); }
+  #cho.mo .vong { border-color: rgba(0,0,0,.12); border-top-color: var(--xanh); border-right-color: var(--xanh-vua); }
   @keyframes quay { to { transform: rotate(360deg); } }
   .ten { font-size: 19px; font-weight: bold; letter-spacing: .3px; }
   .phu { font-size: 13px; opacity: .8; margin-top: -14px; min-height: 16px; text-align: center; padding: 0 24px; }
@@ -120,7 +115,7 @@
 </div>
 
 <div id="cho" role="status" aria-live="polite">
-  <div class="logo">ĐC</div>
+  <img class="logo" id="logo" alt="Đạt Cao Pickleball" src="data:image/png;base64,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">
   <div class="ten">Đạt Cao Pickleball</div>
   <div class="phu" id="thongbao">Đang tải…</div>
   <div class="vong" aria-hidden="true"></div>
@@ -135,7 +130,7 @@
   // Link web app (deployment nhân viên). Đổi ở đây nếu có deployment mới.
   var EXEC = 'https://script.google.com/macros/s/AKfycbzh-Y7BN97C-QWgsw3rI_DNXzZA_X9-6CdboYk-Txcwvlinu2GCpqJKW9nY11ns1w/exec';
   var TRANG_HOP_LE = ['chamcong', 'dangky', 'lich', 'kho', 'soca', 'hoivien', 'noiquy'];
-  var MAU = '#1b5e20';
+  var MAU = '#000000';
   var KHOA = 'dc2027';   // phải trùng KHOA_NHUNG trong CHAM CONG.gs
 
   var khung = document.getElementById('khung');
@@ -236,21 +231,27 @@
   });
 
   /* ====== 5. Icon + manifest PWA tạo ngay trong file (không cần file riêng) ====== */
-  function veIcon(size) {
+  function veIcon(size, img) {
     var c = document.createElement('canvas');
     c.width = c.height = size;
     var g = c.getContext('2d');
     g.fillStyle = MAU;
     g.fillRect(0, 0, size, size);
-    g.fillStyle = '#fff';
-    g.font = 'bold ' + Math.round(size * 0.42) + 'px Arial, sans-serif';
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.fillText('ĐC', size / 2, size * 0.53);
+    if (img && img.naturalWidth) {
+      var w = size * 0.74, h = w * img.naturalHeight / img.naturalWidth;
+      g.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+    } else {
+      g.fillStyle = '#fff';
+      g.font = 'bold ' + Math.round(size * 0.42) + 'px Arial, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText('ĐC', size / 2, size * 0.53);
+    }
     return c.toDataURL('image/png');
   }
+  function taoIcon(img) {
   try {
-    var icon180 = veIcon(180), icon192 = veIcon(192), icon512 = veIcon(512);
+    var icon180 = veIcon(180, img), icon192 = veIcon(192, img), icon512 = veIcon(512, img);
     document.getElementById('appleIcon').href = icon180;
     var goc = location.origin + location.pathname;
     var manifest = {
@@ -273,6 +274,10 @@
     document.getElementById('manifest').href =
       'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
   } catch (err) { /* trình duyệt cũ: bỏ qua, app vẫn chạy */ }
+  }
+  var anhLogo = document.getElementById('logo');
+  if (anhLogo.complete && anhLogo.naturalWidth) taoIcon(anhLogo);
+  else { anhLogo.onload = function () { taoIcon(anhLogo); }; anhLogo.onerror = function () { taoIcon(null); }; }
 
   /* ====== Khởi động ====== */
   history.replaceState({ p: trangTuUrl() }, '', location.href);
