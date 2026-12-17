@@ -166,9 +166,10 @@
   }
 
   /* ====== 3. Màn hình chờ ====== */
-  var hengio = null, daTai = false;
+  var hengio = null, daTai = false, appBao = false;
   function hienCho(laChuyenTrang) {
     daTai = false;
+    appBao = false;
     cho.classList.remove('an', 'loi');
     cho.classList.toggle('mo', !!laChuyenTrang);
     thongbao.textContent = 'Đang tải…';
@@ -197,9 +198,10 @@
     }
   }
 
-  // iframe tải xong: chờ app báo chiều cao (tối đa 1,2 giây) rồi ẩn màn hình chờ
+  // Khung ngoài của Google tải xong TRƯỚC khi app thật (khung trong) hiện ra.
+  // Vì vậy chỉ ẩn màn hình chờ khi app báo đã chạy; nếu app không báo thì 5 giây sau mới ẩn.
   app.addEventListener('load', function () {
-    setTimeout(anCho, bn === null ? 1200 : 150);
+    setTimeout(function () { if (!daTai) anCho(); }, appBao ? 200 : 5000);
   });
 
   /* ====== 4. Nhận tin từ app (thanhMenu_ trong CHAM CONG.gs) ====== */
@@ -214,7 +216,7 @@
         bn = v;
         datBanner(v);
       }
-      if (app.src) setTimeout(anCho, 120);
+      if (app.src && !appBao) { appBao = true; setTimeout(anCho, 350); }
     } else if (d.datcao === 'nav' && TRANG_HOP_LE.indexOf(d.p) >= 0) {
       moTrang(d.p, true);
     }
